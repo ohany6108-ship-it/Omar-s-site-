@@ -1,0 +1,275 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Orbitron", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    background-color: #000000;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Smooth glassmorphic icon ring & specular highlight */
+.cyber-glass-orb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: radial-gradient(
+      120% 120% at 28% 22%,
+      rgba(255, 255, 255, 0.2) 0%,
+      rgba(125, 180, 255, 0.08) 38%,
+      rgba(10, 12, 24, 0.72) 100%
+    );
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(110, 178, 255, 0.34);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),
+    inset 0 -6px 14px rgba(109, 40, 217, 0.22),
+    0 0 16px rgba(56, 189, 248, 0.22),
+    0 0 28px rgba(139, 92, 246, 0.16),
+    0 10px 26px rgba(0, 0, 0, 0.65);
+  transition:
+    transform 190ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 190ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 190ms cubic-bezier(0.16, 1, 0.3, 1),
+    background 190ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.cyber-glass-orb::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 1px solid var(--orb-glow, rgba(56, 189, 248, 0.5));
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 190ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 190ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.cyber-glass-orb:hover,
+.cyber-glass-orb:focus-visible {
+  transform: scale(1.16);
+  border-color: var(--orb-border, rgba(56, 189, 248, 0.92));
+  background: radial-gradient(
+      120% 120% at 28% 20%,
+      rgba(255, 255, 255, 0.3) 0%,
+      var(--orb-tint, rgba(56, 189, 248, 0.2)) 46%,
+      rgba(12, 14, 30, 0.85) 100%
+    );
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.55),
+    inset 0 -8px 18px var(--orb-tint, rgba(139, 92, 246, 0.3)),
+    0 0 22px var(--orb-glow, rgba(56, 189, 248, 0.62)),
+    0 0 44px var(--orb-glow-soft, rgba(139, 92, 246, 0.35)),
+    0 14px 32px rgba(0, 0, 0, 0.78);
+  outline: none;
+}
+
+.cyber-glass-orb:hover::before,
+.cyber-glass-orb:focus-visible::before {
+  opacity: 0.75;
+  transform: scale(1.06);
+}
+
+.cyber-glass-orb:active {
+  transform: scale(0.96);
+  transition-duration: 90ms;
+}
+
+.cyber-glass-orb:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 4px;
+}
+
+/* Unboxed floating platform label revealed on orb hover or keyboard focus */
+.orb-tooltip {
+  position: absolute;
+  pointer-events: none;
+  white-space: nowrap;
+  opacity: 0;
+  transition:
+    opacity 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  text-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.98),
+    0 0 18px rgba(0, 0, 0, 0.92),
+    0 0 14px rgba(56, 189, 248, 0.45);
+  z-index: 40;
+}
+
+.orb-wrapper[data-label-pos="bottom"] .orb-tooltip {
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translate3d(-50%, -4px, 0);
+  text-align: center;
+}
+
+.orb-wrapper[data-label-pos="top"] .orb-tooltip {
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translate3d(-50%, 4px, 0);
+  text-align: center;
+}
+
+.orb-wrapper[data-label-pos="right"] .orb-tooltip {
+  top: 50%;
+  left: calc(100% + 14px);
+  transform: translate3d(-4px, -50%, 0);
+  text-align: left;
+}
+
+.orb-wrapper[data-label-pos="left"] .orb-tooltip {
+  top: 50%;
+  right: calc(100% + 14px);
+  transform: translate3d(4px, -50%, 0);
+  text-align: right;
+}
+
+.orb-wrapper:hover .orb-tooltip,
+.orb-wrapper:focus-within .orb-tooltip,
+.orb-wrapper[data-active="true"] .orb-tooltip {
+  opacity: 1;
+}
+
+.orb-wrapper[data-label-pos="bottom"]:hover .orb-tooltip,
+.orb-wrapper[data-label-pos="bottom"]:focus-within .orb-tooltip,
+.orb-wrapper[data-label-pos="bottom"][data-active="true"] .orb-tooltip,
+.orb-wrapper[data-label-pos="top"]:hover .orb-tooltip,
+.orb-wrapper[data-label-pos="top"]:focus-within .orb-tooltip,
+.orb-wrapper[data-label-pos="top"][data-active="true"] .orb-tooltip {
+  transform: translate3d(-50%, 0, 0);
+}
+
+.orb-wrapper[data-label-pos="right"]:hover .orb-tooltip,
+.orb-wrapper[data-label-pos="right"]:focus-within .orb-tooltip,
+.orb-wrapper[data-label-pos="right"][data-active="true"] .orb-tooltip,
+.orb-wrapper[data-label-pos="left"]:hover .orb-tooltip,
+.orb-wrapper[data-label-pos="left"]:focus-within .orb-tooltip,
+.orb-wrapper[data-label-pos="left"][data-active="true"] .orb-tooltip {
+  transform: translate3d(0, -50%, 0);
+}
+
+/* Click shockwave ripple */
+@keyframes orbRipple {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.95);
+  }
+}
+
+.orb-ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid var(--orb-border, #38bdf8);
+  box-shadow: 0 0 18px var(--orb-glow, rgba(56, 189, 248, 0.7));
+  pointer-events: none;
+  animation: orbRipple 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Subtle slow SVG orbital dash spin */
+@keyframes orbitRingDash {
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+
+.orbit-dash-spin {
+  animation: orbitRingDash 14s linear infinite;
+}
+
+/* Portrait rim lighting matching cyberpunk blue & violet space without altering face or clothing */
+.portrait-rim-light {
+  filter:
+    drop-shadow(-10px 0 22px rgba(37, 99, 235, 0.34))
+    drop-shadow(10px 0 24px rgba(139, 92, 246, 0.34))
+    drop-shadow(0 18px 28px rgba(0, 0, 0, 0.92));
+}
+
+/* Futuristic headline metallic-luminescent finish */
+.cyber-headline {
+  font-family: var(--font-display);
+  background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 58%, #c4b5fd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 0 18px rgba(56, 189, 248, 0.36))
+    drop-shadow(0 0 34px rgba(139, 92, 246, 0.24));
+}
+
+/* Ambient halo breathing */
+@keyframes auraPulse {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+.aura-breathe {
+  animation: auraPulse 7s ease-in-out infinite;
+}
+
+.aura-breathe-slow {
+  animation: auraPulse 9.5s ease-in-out infinite reverse;
+}
+
+/* Floor holo-ring subtle pulse */
+@keyframes floorGlow {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scaleX(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scaleX(1.035);
+  }
+}
+
+.floor-holo-pulse {
+  animation: floorGlow 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-dash-spin,
+  .aura-breathe,
+  .aura-breathe-slow,
+  .floor-holo-pulse,
+  .orb-ripple {
+    animation: none !important;
+  }
+
+  .cyber-glass-orb {
+    transition-duration: 0.01ms !important;
+  }
+}
